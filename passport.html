@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Heritage Passport — V2</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+    
+    <style>
+      .form-shell {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 180px);
+        padding: 40px 20px;
+      }
+      .form-card.glass {
+        width: 100%;
+        max-width: 420px; /* Thu gọn khung đăng nhập */
+        padding: 45px 35px;
+        border-radius: 36px; /* Bo cong siêu mềm mại */
+        box-shadow: 0 24px 50px rgba(139, 90, 43, 0.08);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        text-align: center; /* Căn giữa tiêu đề */
+      }
+      .form-card h1 {
+        font-size: 26px;
+        color: var(--text);
+      }
+      .field {
+        text-align: left; /* Chữ ô nhập liệu vẫn căn trái cho dễ đọc */
+        margin-top: 20px;
+      }
+      .field label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+      }
+      .field input {
+        border-radius: 18px; /* Bo tròn ô nhập */
+        padding: 15px 18px;
+        background: rgba(255, 255, 255, 0.5);
+        border: 1px solid rgba(139, 90, 43, 0.2);
+        color: var(--text);
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+      .field input:focus {
+        background: #fff;
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 4px rgba(139, 90, 43, 0.1);
+      }
+      .btn-primary {
+        border-radius: 99px; /* Nút bấm hình viên thuốc (Pill shape) */
+        padding: 15px;
+        font-size: 14px;
+        margin-top: 24px !important;
+        letter-spacing: 0.5px;
+      }
+      #switchBtn, #forgotBtn {
+        color: var(--cyan);
+        transition: 0.2s;
+        font-weight: 800;
+      }
+      #switchBtn:hover, #forgotBtn:hover {
+        opacity: 0.7;
+      }
+      .eyebrow {
+        background: rgba(255,255,255,0.6);
+        border-color: rgba(139, 90, 43, 0.15);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark"><i class="fa-solid fa-building"></i></span>Saigon's French Architecture
+        </a>
+        <button class="menu-btn" onclick="toggleMenu()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <nav class="nav-links">
+          <a class="nav-link" href="index.html">Thư viện</a>
+          <a class="nav-link" href="community.html">Chuyến bay thời gian</a>
+          <span class="auth-header-slot"><a class="nav-link active" href="passport.html">Passport</a></span>
+        </nav>
+      </div>
+      <nav id="mobileNav" class="mobile-nav">
+        <a class="nav-link" href="index.html">Thư viện</a>
+        <a class="nav-link" href="community.html">Chuyến bay thời gian</a>
+        <span class="auth-header-slot"><a class="nav-link active" href="passport.html">Passport</a></span>
+      </nav>
+    </header>
+    
+    <main class="container">
+      <div class="form-shell">
+        <section class="form-card glass">
+          <span class="eyebrow"><i class="fa-solid fa-passport"></i> Heritage Passport</span>
+          <h1 id="formTitle" style="margin-top: 18px">Đăng nhập</h1>
+          <p id="formSubtitle" style="margin-top: 8px; color: var(--muted); font-size: 14px;">
+            Kích hoạt hộ chiếu số để lưu giữ hành trình di sản.
+          </p>
+          
+          <form id="authForm">
+            <div class="field reg-only" style="display: none">
+              <label>ẢNH ĐẠI DIỆN</label>
+              <input id="avatar" type="file" accept="image/*" style="padding: 11px 18px" />
+            </div>
+            
+            <div class="field reg-only" style="display: none">
+              <label>HỌ VÀ TÊN</label>
+              <input id="name" autocomplete="name" placeholder="Nguyễn Văn A" />
+            </div>
+            
+            <div class="field">
+              <label>EMAIL</label>
+              <input id="email" type="text" autocomplete="email" placeholder="name@example.com" required />
+            </div>
+            
+            <div class="field">
+              <label>MẬT KHẨU</label>
+              <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+            </div>
+            
+            <div class="field reg-only" style="display: none">
+              <label>XÁC NHẬN MẬT KHẨU</label>
+              <input id="confirmPassword" type="password" placeholder="••••••••" />
+            </div>
+            
+            <div style="text-align: right; margin-top: 10px" class="login-only">
+              <button type="button" id="forgotBtn" style="background: none; border: 0; font-size: 12px; cursor: pointer;">
+                Quên mật khẩu?
+              </button>
+            </div>
+            
+            <div id="alert" class="form-alert"></div>
+            
+            <button class="btn btn-primary" style="width: 100%" id="submitBtn" type="submit">
+              Đăng nhập
+            </button>
+          </form>
+          
+          <div class="switch">
+            <span id="switchText" style="color: var(--muted);">Bạn chưa có tài khoản?</span>
+            <button id="switchBtn" type="button" style="background: none; border: 0; cursor: pointer;">Đăng ký ngay</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    
+    <footer class="footer">
+      Passport là lớp xác thực cho cộng đồng và hành trình di sản.
+    </footer>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+      import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        updateProfile,
+        sendPasswordResetEmail,
+      } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+      import {
+        getFirestore,
+        doc,
+        setDoc,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+      import {
+        getStorage,
+        ref,
+        uploadBytes,
+        getDownloadURL,
+      } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
+      import { firebaseConfig } from "./firebase-config.js";
+
+      const app = initializeApp(firebaseConfig),
+        auth = getAuth(app),
+        db = getFirestore(app),
+        storage = getStorage(app);
+      let loginMode = true;
+      const $ = (id) => document.getElementById(id);
+      const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const passRx = /^(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/;
+
+      function setAlert(msg, type = "error") {
+        $("alert").innerHTML = msg;
+        $("alert").className =
+          "form-alert show " +
+          (type === "success" ? "alert-success" : "alert-error");
+      }
+
+      function render() {
+        document
+          .querySelectorAll(".reg-only")
+          .forEach((el) => (el.style.display = loginMode ? "none" : "block"));
+        document
+          .querySelectorAll(".login-only")
+          .forEach((el) => (el.style.display = loginMode ? "block" : "none"));
+        $("name").required = !loginMode;
+        $("confirmPassword").required = !loginMode;
+        $("formTitle").textContent = loginMode ? "Đăng nhập" : "Tạo tài khoản";
+        $("submitBtn").textContent = loginMode
+          ? "Đăng nhập"
+          : "Khởi tạo tài khoản";
+        $("switchText").textContent = loginMode
+          ? "Bạn chưa có tài khoản?"
+          : "Bạn đã có tài khoản?";
+        $("switchBtn").textContent = loginMode ? "Đăng ký ngay" : "Đăng nhập";
+        $("alert").className = "form-alert";
+      }
+
+      $("switchBtn").onclick = () => {
+        loginMode = !loginMode;
+        render();
+      };
+
+      $("forgotBtn").onclick = async () => {
+        const email = $("email").value.trim();
+        if (!emailRx.test(email))
+          return setAlert(
+            "Vui lòng nhập email hợp lệ vào ô phía trên để khôi phục mật khẩu.",
+          );
+        try {
+          await sendPasswordResetEmail(auth, email);
+          setAlert(
+            "Email khôi phục mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư.",
+            "success",
+          );
+        } catch (e) {
+          setAlert("Lỗi: " + e.message);
+        }
+      };
+
+      $("authForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const email = $("email").value.trim(),
+          password = $("password").value,
+          name = $("name").value.trim();
+        if (!emailRx.test(email)) return setAlert("Email không hợp lệ.");
+
+        if (!loginMode) {
+          if (!passRx.test(password))
+            return setAlert(
+              "Mật khẩu cần ít nhất 8 ký tự, 1 chữ in hoa và 1 ký tự đặc biệt.",
+            );
+          if (password !== $("confirmPassword").value)
+            return setAlert("Xác nhận mật khẩu không khớp.");
+          if (!$("avatar").files[0])
+            return setAlert("Vui lòng chọn ảnh đại diện.");
+        }
+
+        $("submitBtn").disabled = true;
+        $("submitBtn").textContent = "Đang xử lý...";
+        try {
+          if (loginMode) {
+            await signInWithEmailAndPassword(auth, email, password);
+            setAlert("Đăng nhập thành công!", "success");
+            setTimeout(() => (location.href = "profile.html"), 800);
+          } else {
+            const file = $("avatar").files[0];
+            const cred = await createUserWithEmailAndPassword(
+              auth,
+              email,
+              password,
+            );
+
+            // Upload Avatar
+            const storageRef = ref(
+              storage,
+              `avatars/${cred.user.uid}_${file.name}`,
+            );
+            await uploadBytes(storageRef, file);
+            const photoURL = await getDownloadURL(storageRef);
+
+            await updateProfile(cred.user, { displayName: name, photoURL });
+            await setDoc(doc(db, "users", cred.user.uid), {
+              displayName: name,
+              email,
+              photoURL,
+              createdAt: serverTimestamp(),
+            });
+
+            setAlert("Đăng ký thành công! Đang chuyển hướng...", "success");
+            setTimeout(() => (location.href = "profile.html"), 1000);
+          }
+        } catch (err) {
+          if (err.code === "auth/email-already-in-use")
+            setAlert(
+              'Email đã tồn tại. <a href="#" id="qLog" style="color:var(--cyan);font-weight:bold">Đăng nhập</a>',
+            );
+          else if (
+            ["auth/user-not-found", "auth/invalid-credential"].includes(
+              err.code,
+            )
+          )
+            setAlert("Sai mật khẩu hoặc tài khoản chưa tồn tại.");
+          else setAlert(err.message);
+          setTimeout(() => {
+            if ($("qLog"))
+              $("qLog").onclick = (ev) => {
+                ev.preventDefault();
+                loginMode = true;
+                render();
+              };
+          }, 50);
+        } finally {
+          $("submitBtn").disabled = false;
+          $("submitBtn").textContent = loginMode
+            ? "Đăng nhập"
+            : "Khởi tạo tài khoản";
+        }
+      };
+      render();
+    </script>
+    <script src="global-auth.js" type="module"></script>
+    <script src="ai-widget.js"></script>
+  </body>
+</html>

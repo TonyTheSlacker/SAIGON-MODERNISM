@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chuyến bay thời gian — Saigon's French Architecture</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+  <style>
+    body, h1, h2, h3, h4, p, a, button, input, textarea, select {
+      font-family: "Times New Roman", Times, serif;
+    }
+    .fb-feed-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding-bottom: 80px;
+    }
+    .sync-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 8px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .sync-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      margin-right: 6px;
+      box-shadow: 0 0 8px rgba(22, 163, 74, 0.7);
+    }
+    .fb-composer {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(139, 90, 43, 0.06);
+    }
+    .composer-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .composer-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--cyan);
+      flex-shrink: 0;
+    }
+    .composer-input-wrap {
+      flex: 1;
+    }
+    .composer-textarea {
+      width: 100%;
+      min-height: 88px;
+      border: none;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 15.5px;
+      outline: none;
+      resize: vertical;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .composer-textarea:focus {
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.2);
+    }
+    .composer-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      justify-content: space-between;
+    }
+    .checkin-select {
+      padding: 8px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .img-preview-wrap {
+      position: relative;
+      margin-top: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: none;
+    }
+    .img-preview-wrap img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      background: #f8f4ee;
+      display: block;
+    }
+    .img-size-badge {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      color: #16a34a;
+      background: rgba(22, 163, 74, 0.08);
+      font-weight: 700;
+    }
+    .btn-remove-img {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .fb-post {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 25px rgba(139, 90, 43, 0.04);
+      animation: fadeInPost 0.3s ease;
+    }
+    @keyframes fadeInPost {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fb-post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .fb-author-info {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .fb-author-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fb-location-tag {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(139, 90, 43, 0.1);
+      padding: 2px 10px;
+      border-radius: 99px;
+    }
+    .fb-post-time {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .fb-post-body {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      margin-bottom: 14px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .fb-post-img {
+      width: 100%;
+      max-height: 480px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+      display: block;
+      cursor: zoom-in;
+    }
+    .fb-stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--muted);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .fb-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    .fb-action-btn {
+      background: transparent;
+      border: none;
+      padding: 9px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .fb-action-btn:hover {
+      background: rgba(139, 90, 43, 0.08);
+      color: var(--text);
+    }
+    .fb-action-btn.liked {
+      color: #dc2626;
+    }
+    .fb-comments-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+    .comment-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+    .comment-bubble {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--line);
+      padding: 8px 14px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      flex: 1;
+    }
+    .comment-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .comment-input {
+      flex: 1;
+      padding: 9px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+      color: var(--text);
+    }
+    .comment-send-btn {
+      background: var(--cyan);
+      color: #fff;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .img-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 12000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .img-lightbox img {
+      max-width: 95vw;
+      max-height: 92vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><i class="fa-solid fa-building"></i></span>Saigon's French Architecture
+      </a>
+      <button class="menu-btn" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></button>
+      <nav class="nav-links">
+        <a class="nav-link" href="index.html">Thư viện</a>
+        <a class="nav-link" href="quiz.html">Thử thách Di sản</a>
+        <a class="nav-link active" href="community.html">Chuyến bay thời gian</a>
+        <span class="auth-header-slot"><a class="nav-link" href="passport.html">Passport</a></span>
+      </nav>
+    </div>
+    <nav id="mobileNav" class="mobile-nav">
+      <a class="nav-link" href="index.html">Thư viện</a>
+      <a class="nav-link" href="quiz.html">Thử thách Di sản</a>
+      <a class="nav-link active" href="community.html">Chuyến bay thời gian</a>
+      <span class="auth-header-slot"><a class="nav-link" href="passport.html">Passport</a></span>
+    </nav>
+  </header>
+
+  <main class="container" style="padding-top: 32px;">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <span class="eyebrow"><i class="fa-solid fa-paper-plane"></i> Cộng đồng Di sản</span>
+      <h1 style="font-size: clamp(28px, 4vw, 40px); margin-top: 10px; color: var(--text);">
+        Chuyến bay thời gian
+      </h1>
+      <p style="color: var(--muted); margin-top: 6px; font-size: 15.5px;">
+        Đăng cảm nghĩ, chia sẻ ảnh chụp kiến trúc Sài Gòn và trò chuyện đồng bộ theo thời gian thực.
+      </p>
+    </div>
+
+    <div class="fb-feed-container">
+      <div class="sync-bar">
+        <span id="liveSyncStatus"><span class="sync-dot"></span>Đang kết nối đồng bộ thời gian thực...</span>
+        <span id="postCounterLabel">0 bài viết</span>
+      </div>
+
+      <section class="fb-composer glass">
+        <div class="composer-top">
+          <img id="currentUserAvatar" class="composer-avatar" src="https://ui-avatars.com/api/?name=Guest&background=8b5a2b&color=fff" alt="Avatar" />
+          <div class="composer-input-wrap">
+            <div id="authorStatusLine" style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">
+              Đang đăng với tư cách: <b>Lữ khách ẩn danh</b>
+            </div>
+            <textarea id="postText" class="composer-textarea" placeholder="Bạn đang nghĩ gì về kiến trúc Sài Gòn hôm nay? Hãy chia sẻ kỷ niệm hoặc ảnh chụp đẹp của bạn..."></textarea>
+
+            <div id="imgPreviewWrap" class="img-preview-wrap">
+              <img id="imgPreview" src="" alt="Xem trước ảnh" />
+              <div id="imgSizeBadge" class="img-size-badge"></div>
+              <button type="button" class="btn-remove-img" onclick="clearSelectedImage()" title="Gỡ ảnh">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-meta-bar">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <input type="file" id="photoFileInput" accept="image/*" style="display: none;" onchange="onSelectPhoto(event)" />
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('photoFileInput').click()" style="border-radius: 99px; padding: 8px 16px; font-size: 14px;">
+              <i class="fa-solid fa-image" style="color: #16a34a;"></i> Chọn ảnh đăng bài
+            </button>
+
+            <select id="locationSelect" class="checkin-select">
+              <option value="">📍 Gắn thẻ công trình (Tùy chọn)</option>
+              <option value="Nhà thờ Đức Bà Sài Gòn">⛪ Nhà thờ Đức Bà Sài Gòn</option>
+              <option value="Dinh Độc Lập">🏛️ Dinh Độc Lập</option>
+              <option value="Bưu điện Trung tâm Sài Gòn">📮 Bưu điện Trung tâm Sài Gòn</option>
+              <option value="Nhà hát Thành phố">🎭 Nhà hát Thành phố</option>
+              <option value="Bảo tàng Mỹ thuật TP.HCM">🎨 Bảo tàng Mỹ thuật TP.HCM</option>
+              <option value="Tòa án Nhân dân TP.HCM">⚖️ Tòa án Nhân dân TP.HCM</option>
+            </select>
+          </div>
+
+          <button type="button" id="btnPublishPost" class="btn btn-primary" onclick="submitNewPost()" style="border-radius: 99px; padding: 10px 26px; font-size: 14.5px;">
+            <i class="fa-solid fa-paper-plane"></i> Đăng bài
+          </button>
+        </div>
+
+        <div id="composerAlert" style="display: none; margin-top: 10px; font-size: 14px; font-weight: 700;"></div>
+      </section>
+
+      <section id="newsFeedList">
+        <div style="text-align: center; color: var(--muted); padding: 40px;">
+          <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px;"></i>
+          <p style="margin-top: 10px; font-size: 15px;">Đang đồng bộ bảng tin Chuyến bay thời gian...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="imgLightbox" class="img-lightbox" onclick="this.style.display='none'">
+    <img id="lightboxImg" src="" alt="Ảnh phóng to" />
+  </div>
+
+  <footer class="footer">© 2026 Saigon's French Architecture · Chuyến bay thời gian</footer>
+
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, doc, updateDoc, deleteDoc,
+      arrayUnion, arrayRemove, query, orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let compressedImageBase64 = "";
+    let isProcessingImage = false;
+    let latestDocs = [];
+
+    function getFallbackGuestId() {
+      let gid = localStorage.getItem("sg_guest_uid");
+      if (!gid) {
+        gid = "guest_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem("sg_guest_uid", gid);
+      }
+      return gid;
+    }
+
+    const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
+      "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+    })[c]);
+
+    window.openLightbox = function(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("imgLightbox").style.display = "flex";
+    };
+
+    function renderFeed() {
+      const feedEl = document.getElementById("newsFeedList");
+      const counterEl = document.getElementById("postCounterLabel");
+      counterEl.textContent = `${latestDocs.length} bài viết`;
+
+      if (!latestDocs.length) {
+        feedEl.innerHTML = `<div class="fb-post" style="text-align: center; color: var(--muted); padding: 40px;">Chưa có bài viết nào trên Chuyến bay thời gian. Hãy đăng bài đầu tiên nhé!</div>`;
+        return;
+      }
+
+      const myUid = currentUser ? currentUser.uid : getFallbackGuestId();
+
+      feedEl.innerHTML = latestDocs.map((docSnap) => {
+        const p = docSnap.data();
+        const postId = docSnap.id;
+        const likes = Array.isArray(p.likes) ? p.likes : [];
+        const comments = Array.isArray(p.comments) ? p.comments : [];
+        const isLiked = Boolean(myUid && likes.includes(myUid));
+        const isOwner = Boolean(myUid && p.authorId === myUid);
+
+        const timeStr = p.createdAt?.toDate
+          ? p.createdAt.toDate().toLocaleString("vi-VN", {
+              hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric"
+            })
+          : "Vừa xong";
+
+        const commentsHtml = comments.map((c) => `
+          <div class="comment-item">
+            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(c.authorName || "G")}&background=d6c7b2&color=3e2723" style="width: 30px; height: 30px; border-radius: 50%;" alt="Avatar">
+            <div class="comment-bubble">
+              <div style="font-weight: 700; font-size: 13.5px; color: var(--text);">
+                ${escapeHtml(c.authorName)} <span style="font-weight: normal; font-size: 12px; color: var(--muted); margin-left: 4px;">${escapeHtml(c.time || "")}</span>
+              </div>
+              <div style="margin-top: 2px; color: var(--text);">${escapeHtml(c.text)}</div>
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <article class="fb-post">
+            <div class="fb-post-header">
+              <div class="fb-author-info">
+                <img src="${p.authorPhoto || 'https://ui-avatars.com/api/?name=Guest&background=8b5a2b&color=fff'}" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line);" alt="Avatar">
+                <div>
+                  <div class="fb-author-name">
+                    ${escapeHtml(p.authorName || "Lữ khách ẩn danh")}
+                    ${p.location ? `<span class="fb-location-tag"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(p.location)}</span>` : ""}
+                  </div>
+                  <div class="fb-post-time">${timeStr}</div>
+                </div>
+              </div>
+              ${isOwner ? `<button type="button" onclick="deleteMyPost('${postId}')" title="Xóa bài viết" style="background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px;"><i class="fa-solid fa-trash-can"></i></button>` : ""}
+            </div>
+
+            ${p.text ? `<div class="fb-post-body">${escapeHtml(p.text)}</div>` : ""}
+            ${p.imageUrl ? `<img src="${p.imageUrl}" class="fb-post-img" alt="Ảnh chia sẻ" onclick="openLightbox(this.src)">` : ""}
+
+            <div class="fb-stats-row">
+              <span><i class="fa-solid fa-heart" style="color: #dc2626;"></i> ${likes.length} lượt yêu thích</span>
+              <span>${comments.length} bình luận</span>
+            </div>
+
+            <div class="fb-actions-row">
+              <button type="button" class="fb-action-btn ${isLiked ? "liked" : ""}" onclick="toggleLikePost('${postId}', ${isLiked})">
+                <i class="fa-${isLiked ? "solid" : "regular"} fa-heart"></i> ${isLiked ? "Đã thích" : "Thích"}
+              </button>
+              <button type="button" class="fb-action-btn" onclick="document.getElementById('cmtInput_${postId}').focus()">
+                <i class="fa-regular fa-comment"></i> Bình luận
+              </button>
+            </div>
+
+            <div class="fb-comments-box">
+              ${commentsHtml}
+              <div class="comment-input-row">
+                <input type="text" id="cmtInput_${postId}" class="comment-input" placeholder="Viết bình luận..." onkeypress="if(event.key==='Enter') submitComment('${postId}')" />
+                <button type="button" class="comment-send-btn" onclick="submitComment('${postId}')" title="Gửi">
+                  <i class="fa-solid fa-paper-plane" style="font-size: 12px;"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function ensureAuthUser() {
+      if (currentUser) return currentUser;
+      if (auth.currentUser) {
+        currentUser = auth.currentUser;
+        return currentUser;
+      }
+      try {
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        return currentUser;
+      } catch (authErr) {
+        console.warn("Anonymous Auth chưa bật hoặc bị chặn domain, dùng Guest ID dự phòng:", authErr.code);
+        return { uid: getFallbackGuestId(), isAnonymous: true, displayName: null, photoURL: null };
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const statusEl = document.getElementById("authorStatusLine");
+      const avatarEl = document.getElementById("currentUserAvatar");
+
+      if (user && !user.isAnonymous && user.displayName) {
+        statusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color: #16a34a;"></i> Tài khoản: <b>${escapeHtml(user.displayName)}</b>`;
+        avatarEl.src = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName)}&background=8b5a2b&color=fff`;
+      } else {
+        statusEl.innerHTML = `<i class="fa-solid fa-user-secret"></i> Đang ở chế độ: <b>Lữ khách ẩn danh</b> <a href="passport.html" style="color: var(--cyan); margin-left: 6px;">(Đăng nhập)</a>`;
+        avatarEl.src = "https://ui-avatars.com/api/?name=Guest&background=8b5a2b&color=fff";
+      }
+      renderFeed();
+    });
+
+    window.onSelectPhoto = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const alertBox = document.getElementById("composerAlert");
+      alertBox.style.display = "none";
+      isProcessingImage = true;
+
+      const reader = new FileReader();
+      reader.onerror = function() {
+        isProcessingImage = false;
+        alertBox.textContent = "Không đọc được file ảnh này. Hãy thử chọn ảnh định dạng JPG hoặc PNG.";
+        alertBox.style.color = "#dc2626";
+        alertBox.style.display = "block";
+      };
+
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onerror = function() {
+          isProcessingImage = false;
+          alertBox.textContent = "Định dạng ảnh chưa được trình duyệt hỗ trợ (tránh dùng ảnh .HEIC). Hãy chọn ảnh JPG/PNG/WebP.";
+          alertBox.style.color = "#dc2626";
+          alertBox.style.display = "block";
+        };
+        img.onload = function() {
+          let maxDim = 800;
+          let quality = 0.72;
+          let dataUrl = "";
+
+          for (let step = 0; step < 5; step++) {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height && width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else if (height >= width && height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+            if (dataUrl.length <= 360000) break;
+
+            quality -= 0.12;
+            maxDim = Math.round(maxDim * 0.8);
+          }
+
+          compressedImageBase64 = dataUrl;
+          isProcessingImage = false;
+
+          const sizeKB = Math.round((dataUrl.length * 0.75) / 1024);
+          document.getElementById("imgPreview").src = compressedImageBase64;
+          document.getElementById("imgSizeBadge").innerHTML = `<i class="fa-solid fa-circle-check"></i> Đã tối ưu ảnh (${sizeKB} KB) — Sẵn sàng đăng bài!`;
+          document.getElementById("imgPreviewWrap").style.display = "block";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearSelectedImage = function() {
+      compressedImageBase64 = "";
+      isProcessingImage = false;
+      document.getElementById("photoFileInput").value = "";
+      document.getElementById("imgPreviewWrap").style.display = "none";
+    };
+
+    window.submitNewPost = async function() {
+      if (isProcessingImage) {
+        alert("Ảnh đang được tối ưu, vui lòng đợi 1 giây rồi bấm Đăng bài nhé!");
+        return;
+      }
+
+      const text = document.getElementById("postText").value.trim();
+      const locationTag = document.getElementById("locationSelect").value;
+      const btn = document.getElementById("btnPublishPost");
+      const alertBox = document.getElementById("composerAlert");
+
+      if (!text && !compressedImageBase64) {
+        alert("Bạn hãy viết nội dung hoặc chọn một bức ảnh để đăng nhé!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang đăng...`;
+      alertBox.style.display = "none";
+
+      try {
+        const user = await ensureAuthUser();
+        const isAnon = !user.displayName || user.isAnonymous;
+        const authorName = isAnon ? "Lữ khách ẩn danh" : user.displayName;
+        const authorPhoto = (!isAnon && user.photoURL)
+          ? user.photoURL
+          : `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=8b5a2b&color=fff`;
+
+        await addDoc(collection(db, "posts"), {
+          text: text,
+          imageUrl: compressedImageBase64,
+          location: locationTag,
+          authorId: user.uid,
+          authorName: authorName,
+          authorPhoto: authorPhoto,
+          isAnonymous: isAnon,
+          likes: [],
+          comments: [],
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("postText").value = "";
+        document.getElementById("locationSelect").value = "";
+        window.clearSelectedImage();
+
+        alertBox.textContent = "Đã đăng bài viết và hình ảnh thành công!";
+        alertBox.style.color = "#16a34a";
+        alertBox.style.display = "block";
+        setTimeout(() => { alertBox.style.display = "none"; }, 3500);
+      } catch (err) {
+        console.error("Lỗi đăng bài:", err);
+        let msg = err.message;
+        if (err.code === "permission-denied") {
+          msg = "Firebase đang chặn quyền ghi. Em hãy vào Firestore Database -> Rules, bật quyền ghi và kiểm tra đã thêm domain Netlify vào Authentication -> Authorized domains chưa nhé.";
+        }
+        alertBox.textContent = "Không thể đăng bài: " + msg;
+        alertBox.style.color = "#dc2626";
+        alertBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Đăng bài`;
+      }
+    };
+
+    window.toggleLikePost = async function(postId, isCurrentlyLiked) {
+      try {
+        const user = await ensureAuthUser();
+        const postRef = doc(db, "posts", postId);
+        await updateDoc(postRef, {
+          likes: isCurrentlyLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
+        });
+      } catch (err) {
+        console.error("Lỗi thả tim:", err);
+      }
+    };
+
+    window.submitComment = async function(postId) {
+      const input = document.getElementById(`cmtInput_${postId}`);
+      const cmtText = input.value.trim();
+      if (!cmtText) return;
+
+      input.disabled = true;
+      try {
+        const user = await ensureAuthUser();
+        const isAnon = !user.displayName || user.isAnonymous;
+        const cmtAuthor = isAnon ? "Lữ khách ẩn danh" : user.displayName;
+
+        const postRef = doc(db, "posts", postId);
+        await updateDoc(postRef, {
+          comments: arrayUnion({
+            uid: user.uid,
+            authorName: cmtAuthor,
+            text: cmtText,
+            time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+          })
+        });
+        input.value = "";
+      } catch (err) {
+        alert("Lỗi gửi bình luận: " + err.message);
+      } finally {
+        input.disabled = false;
+        input.focus();
+      }
+    };
+
+    window.deleteMyPost = async function(postId) {
+      if (!confirm("Bạn có chắc muốn xóa bài viết này không?")) return;
+      try {
+        await deleteDoc(doc(db, "posts", postId));
+      } catch (err) {
+        alert("Không thể xóa bài viết: " + err.message);
+      }
+    };
+
+    const syncStatusEl = document.getElementById("liveSyncStatus");
+    const qPosts = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+
+    onSnapshot(
+      qPosts,
+      (snapshot) => {
+        latestDocs = snapshot.docs;
+        syncStatusEl.innerHTML = `<span class="sync-dot"></span>Đã đồng bộ trực tiếp với máy chủ`;
+        renderFeed();
+      },
+      (error) => {
+        console.error("Lỗi đồng bộ Feed:", error);
+        syncStatusEl.innerHTML = `<span class="sync-dot" style="background:#dc2626;box-shadow:none;"></span>Mất kết nối đồng bộ`;
+        document.getElementById("newsFeedList").innerHTML = `<div class="fb-post" style="color: #dc2626; text-align: center;">Lỗi đồng bộ dữ liệu: ${escapeHtml(error.message)}</div>`;
+      }
+    );
+
+    window.toggleMenu = function() { document.getElementById("mobileNav").classList.toggle("open"); };
+  </script>
+
+  <script src="env.js"></script>
+  <script src="global-auth.js" type="module"></script>
+  <script src="ai-widget.js"></script>
+</body>
+</html>

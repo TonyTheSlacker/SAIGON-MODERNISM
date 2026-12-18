@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thư viện Di sản — Saigon's French Architecture</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+  <style>
+    body, h1, h2, h3, h4, p, a, button {
+      font-family: "Times New Roman", Times, serif;
+    }
+    .hero-section {
+      text-align: center;
+      padding: 56px 20px 36px;
+    }
+    .hero-section h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      color: var(--text);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    .hero-section p {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto;
+      line-height: 1.65;
+      font-size: 16px;
+    }
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-heading h2 {
+      font-size: 26px;
+      color: var(--text);
+      margin: 0;
+    }
+    .section-heading span {
+      font-size: 14px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      padding-bottom: 56px;
+    }
+    .lib-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .lib-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(139, 90, 43, 0.08);
+    }
+    .lib-img-wrap {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+    }
+    .lib-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .lib-card:hover .lib-img-wrap img {
+      transform: scale(1.05);
+    }
+    .lib-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.92);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .lib-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+    .lib-title {
+      font-size: 22px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .lib-desc {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+      flex-grow: 1;
+    }
+    .lib-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: var(--text);
+      opacity: 0.85;
+    }
+    .lib-meta i {
+      color: var(--cyan);
+      margin-right: 6px;
+    }
+    .btn-readmore {
+      display: inline-block;
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+    .btn-readmore:hover {
+      background: var(--cyan);
+      color: #fff;
+    }
+    .dinh-spotlight-section {
+      padding-bottom: 80px;
+    }
+    .dinh-spotlight-card {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1.5px solid var(--cyan);
+      background: var(--panel);
+      box-shadow: 0 18px 40px rgba(139, 90, 43, 0.1);
+      transition: transform 0.3s ease;
+    }
+    .dinh-spotlight-card:hover {
+      transform: translateY(-4px);
+    }
+    .dinh-img-box {
+      position: relative;
+      min-height: 300px;
+      overflow: hidden;
+    }
+    .dinh-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .dinh-spotlight-card:hover .dinh-img-box img {
+      transform: scale(1.04);
+    }
+    .dinh-content-box {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .dinh-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(139, 90, 43, 0.12);
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+    .dinh-content-box h3 {
+      font-size: 32px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .dinh-content-box p {
+      font-size: 15.5px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 820px) {
+      .dinh-spotlight-card { grid-template-columns: 1fr; }
+      .dinh-img-box { min-height: 220px; }
+      .dinh-content-box { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><i class="fa-solid fa-building"></i></span>Saigon's French Architecture
+      </a>
+      <button class="menu-btn" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></button>
+      <nav class="nav-links">
+        <a class="nav-link active" href="index.html">Thư viện</a>
+        <a class="nav-link" href="quiz.html">Thử thách Di sản</a>
+        <a class="nav-link" href="community.html">Chuyến bay thời gian</a>
+        <span class="auth-header-slot"><a class="nav-link" href="passport.html">Passport</a></span>
+      </nav>
+    </div>
+    <nav id="mobileNav" class="mobile-nav">
+      <a class="nav-link active" href="index.html">Thư viện</a>
+      <a class="nav-link" href="quiz.html">Thử thách Di sản</a>
+      <a class="nav-link" href="community.html">Chuyến bay thời gian</a>
+      <span class="auth-header-slot"><a class="nav-link" href="passport.html">Passport</a></span>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero-section">
+      <span class="eyebrow"><i class="fa-solid fa-book-open"></i> Thư viện Di sản</span>
+      <h1>Khám phá Kiến trúc Sài Gòn</h1>
+      <p>Lưu trữ và phục dựng những giá trị lịch sử qua các công trình kiến trúc biểu tượng mang đậm dấu ấn giao thoa văn hóa Đông Dương và Hiện đại.</p>
+      <div style="margin-top: 22px;">
+        <a href="quiz.html" class="btn btn-primary" style="border-radius: 99px; padding: 13px 28px; font-size: 15px;">
+          <i class="fa-solid fa-graduation-cap"></i> Tham gia Thử thách Kiến thức (15 câu)
+        </a>
+      </div>
+    </section>
+
+    <!-- KHU VỰC CHÍNH: 5 CÔNG TRÌNH KIẾN TRÚC PHÁP -->
+    <div class="section-heading">
+      <h2><i class="fa-solid fa-landmark" style="color: var(--cyan); margin-right: 8px;"></i>Di sản Kiến trúc Pháp tại Sài Gòn</h2>
+      <span>05 công trình tiêu biểu cuối thế kỷ XIX – đầu thế kỷ XX</span>
+    </div>
+
+    <section class="library-grid">
+      <article class="lib-card glass">
+        <div class="lib-img-wrap">
+          <span class="lib-badge">1877</span>
+          <img src="https://tphcm.cdnchinhphu.vn/334895287454388224/2022/1/12/nhatho1882-1641986170166863460752.jpg" alt="Nhà thờ Đức Bà">
+        </div>
+        <div class="lib-content">
+          <h2 class="lib-title">Nhà thờ Đức Bà</h2>
+          <div class="lib-meta"><span><i class="fa-solid fa-pen-ruler"></i>Jules Bourard</span></div>
+          <p class="lib-desc">Công trình tôn giáo tiêu biểu mang phong cách Roman pha trộn Gothic, biểu tượng vĩnh cửu của Sài Gòn.</p>
+          <a href="detail.html?id=notredame" class="btn-readmore">Xem hồ sơ & Mô hình 3D <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></a>
+        </div>
+      </article>
+
+      <article class="lib-card glass">
+        <div class="lib-img-wrap">
+          <span class="lib-badge">1886</span>
+          <img src="https://lalago.vn/wp-content/uploads/2026/03/buu-dien-thanh-pho-3.jpg" alt="Bưu điện Trung tâm">
+        </div>
+        <div class="lib-content">
+          <h2 class="lib-title">Bưu điện Trung tâm</h2>
+          <div class="lib-meta"><span><i class="fa-solid fa-pen-ruler"></i>Alfred Foulhoux</span></div>
+          <p class="lib-desc">Công trình mang phong cách Phục hưng, nổi bật với hệ mái vòm thép vĩ đại và trang trí tinh xảo.</p>
+          <a href="detail.html?id=postoffice" class="btn-readmore">Xem hồ sơ chi tiết <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></a>
+        </div>
+      </article>
+
+      <article class="lib-card glass">
+        <div class="lib-img-wrap">
+          <span class="lib-badge">1898</span>
+          <img src="https://kyhoatourist.com.vn/uploadwb/image/tintuc/nha-hat-lon-1.jpg" alt="Nhà hát Thành phố">
+        </div>
+        <div class="lib-content">
+          <h2 class="lib-title">Nhà hát Thành phố</h2>
+          <div class="lib-meta"><span><i class="fa-solid fa-pen-ruler"></i>Félix Olivier</span></div>
+          <p class="lib-desc">Công trình kiến trúc lộng lẫy chịu ảnh hưởng rõ nét của kiến trúc sân khấu Pháp cuối thế kỷ XIX.</p>
+          <a href="detail.html?id=operahouse" class="btn-readmore">Xem hồ sơ chi tiết <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></a>
+        </div>
+      </article>
+
+      <article class="lib-card glass">
+        <div class="lib-img-wrap">
+          <span class="lib-badge">1929</span>
+          <img src="https://phuot3mien.com/wp-content/uploads/2024/05/bao-tang-thanh-pho-ho-chi-minh-mot-cong-trinh-kien-truc-dac-sac-Z7Op.jpg" alt="Bảo tàng Mỹ thuật">
+        </div>
+        <div class="lib-content">
+          <h2 class="lib-title">Bảo tàng Mỹ thuật</h2>
+          <div class="lib-meta"><span><i class="fa-solid fa-pen-ruler"></i>Rivera</span></div>
+          <p class="lib-desc">Sự kết hợp tuyệt mỹ giữa phong cách Art Deco phương Tây và nét chấm phá Á Đông truyền thống.</p>
+          <a href="detail.html?id=museum" class="btn-readmore">Xem hồ sơ chi tiết <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></a>
+        </div>
+      </article>
+
+      <article class="lib-card glass">
+        <div class="lib-img-wrap">
+          <span class="lib-badge">1881</span>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/95/T%C3%B2a_%C3%A1n_Nh%C3%A2n_d%C3%A2n_th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh-vietnam_-_panoramio.jpg?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=original" alt="Tòa án Sài Gòn">
+        </div>
+        <div class="lib-content">
+          <h2 class="lib-title">Tòa án Sài Gòn</h2>
+          <div class="lib-meta"><span><i class="fa-solid fa-pen-ruler"></i>Jules Bourard</span></div>
+          <p class="lib-desc">Một trong những công trình hành chính – pháp lý tiêu biểu thời thuộc địa với kiến trúc Tân cổ điển uy nghiêm.</p>
+          <a href="detail.html?id=court" class="btn-readmore">Xem hồ sơ chi tiết <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></a>
+        </div>
+      </article>
+    </section>
+
+    <!-- KHU VỰC RIÊNG Ở CUỐI TRANG: DINH ĐỘC LẬP -->
+    <section class="dinh-spotlight-section">
+      <div class="section-heading">
+        <h2><i class="fa-solid fa-star" style="color: var(--cyan); margin-right: 8px;"></i>Không gian Đặc biệt · Kiến trúc Hiện đại</h2>
+        <span>Biểu tượng kiến trúc Việt Nam thế kỷ XX</span>
+      </div>
+
+      <article class="dinh-spotlight-card glass">
+        <div class="dinh-img-box">
+          <span class="lib-badge">1962 – 1966</span>
+          <img src="https://dinhdoclap.gov.vn/wp-content/uploads/2018/03/2-4-768x511.jpg" alt="Dinh Độc Lập">
+        </div>
+        <div class="dinh-content-box">
+          <span class="dinh-tag"><i class="fa-solid fa-cube"></i> Có phục dựng Mô hình 3D</span>
+          <h3>Dinh Độc Lập</h3>
+          <div class="lib-meta" style="margin-bottom: 14px;">
+            <span><i class="fa-solid fa-pen-ruler"></i>Kiến trúc sư: <b>Ngô Viết Thụ</b></span>
+          </div>
+          <p>Biểu tượng kiệt xuất của kiến trúc Hiện đại tại trung tâm TP.HCM, kết hợp hài hòa giữa ngôn ngữ kiến trúc phương Tây và triết lý phong thủy Á Đông — chứng nhân lịch sử hào hùng của dân tộc.</p>
+          <a href="detail.html?id=dinh" class="btn btn-primary" style="border-radius: 12px; padding: 13px 22px; font-size: 15px; width: fit-content;">
+            Khám phá Dinh Độc Lập & Mô hình 3D <i class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i>
+          </a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">© 2026 Saigon's French Architecture · Trang chủ Thư viện</footer>
+
+  <script>
+    function toggleMenu() { document.getElementById("mobileNav").classList.toggle("open"); }
+    window.toggleMenu = toggleMenu;
+  </script>
+
+  <script src="env.js"></script>
+  <script src="global-auth.js" type="module"></script>
+  <script src="ai-widget.js"></script>
+</body>
+</html>

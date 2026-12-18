@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Trang cá nhân — Saigon's French Architecture</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="index.html"
+          ><span class="brand-mark"><i class="fa-solid fa-building"></i></span
+          >Saigon's French Architecture</a
+        >
+        <nav class="nav-links">
+          <a class="nav-link" href="index.html">Thư viện</a
+          ><a class="nav-link" href="community.html">Cộng đồng</a
+          ><span class="auth-header-slot"
+            ><a class="nav-link" href="passport.html">Passport</a></span
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" style="min-height: 80vh">
+      <section
+        class="profile-header glass"
+        style="margin-top: 40px; border-radius: 24px"
+      >
+        <img
+          id="proAvatar"
+          src=""
+          class="profile-avatar"
+          style="display: none"
+        />
+        <h1 id="proName" class="profile-name">Đang tải...</h1>
+        <p id="proDate" class="profile-date"></p>
+      </section>
+
+      <div class="section-head" style="margin-top: 40px">
+        <div>
+          <h2>Bài đăng của tôi</h2>
+          <p>Những khoảnh khắc di sản bạn đã chia sẻ.</p>
+        </div>
+      </div>
+
+      <div
+        id="myFeed"
+        class="feed"
+        style="max-width: 600px; margin: 0 auto 80px auto"
+      >
+        <!-- Bài đăng sẽ render tại đây -->
+      </div>
+    </main>
+    <footer class="footer">Passport cá nhân · V2</footer>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+      import {
+        getAuth,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+      import {
+        getFirestore,
+        collection,
+        query,
+        where,
+        orderBy,
+        getDocs,
+        doc,
+        getDoc,
+      } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+      import { firebaseConfig } from "./firebase-config.js";
+
+      const app = initializeApp(firebaseConfig),
+        auth = getAuth(app),
+        db = getFirestore(app);
+
+      const formatTime = (t) =>
+        t?.toDate ? t.toDate().toLocaleString("vi-VN") : "";
+      const escapeHtml = (s) =>
+        String(s || "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#039;",
+            })[c],
+        );
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user || user.isAnonymous) return (location.href = "passport.html"); // Chặn nếu chưa đăng nhập
+
+        // Tải thông tin Profile
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        const userData = userDoc.data();
+
+        document.getElementById("proAvatar").src = user.photoURL;
+        document.getElementById("proAvatar").style.display = "inline-block";
+        document.getElementById("proName").textContent = user.displayName;
+        document.getElementById("proDate").innerHTML =
+          `<i class="fa-regular fa-calendar"></i> Tham gia từ: ${formatTime(userData?.createdAt)}`;
+
+        // Tải bài viết cá nhân
+        const myFeed = document.getElementById("myFeed");
+        const q = query(
+          collection(db, "posts"),
+          where("authorId", "==", user.uid),
+          orderBy("createdAt", "desc"),
+        );
+
+        try {
+          const snap = await getDocs(q);
+          if (snap.empty) {
+            myFeed.innerHTML =
+              '<div class="glass" style="padding:40px;text-align:center;color:#8190af;border-radius:22px">Bạn chưa có bài đăng nào.</div>';
+          } else {
+            myFeed.innerHTML = snap.docs
+              .map((d) => {
+                const p = d.data();
+                const image = p.imageUrl
+                  ? `<img class="post-image" src="${p.imageUrl}" alt="Ảnh">`
+                  : "";
+                return `<article class="post-card glass"><div class="post-head"><img src="${user.photoURL}" class="avatar" style="background:none; border:1px solid var(--cyan)"><div><div class="post-name">${escapeHtml(p.authorName)}</div><div class="post-time">${formatTime(p.createdAt)}</div></div></div><div class="post-text">${escapeHtml(p.text)}</div>${image}</article>`;
+              })
+              .join("");
+          }
+        } catch (e) {
+          // Lưu ý Firebase yêu cầu tạo Index (Composite Index) cho câu query có where + orderBy.
+          // Hãy check Console log để bấm link tạo Index của Firebase nếu bị lỗi.
+          console.error(e);
+          myFeed.innerHTML =
+            '<div class="glass" style="padding:30px;color:#fecaca">Không tải được bài viết. Hãy kiểm tra console xem có thiếu Index Firebase không.</div>';
+        }
+      });
+    </script>
+    <script src="global-auth.js" type="module"></script>
+    <script src="ai-widget.js"></script>
+  </body>
+</html>
